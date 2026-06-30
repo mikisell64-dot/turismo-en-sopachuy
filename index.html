@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turismo de Sopachuy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5f2a 0%, #2d8a4e 50%, #0d3b1a 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid #ffd700;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        /* CONTROLES DE EDICIÓN */
+        .edit-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-edit {
+            background: #ffd700;
+            color: #1a5f2a;
+        }
+
+        .btn-edit:hover {
+            background: #ffed4a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+        }
+
+        .btn-save {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #34ce57;
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #e04b59;
+            transform: translateY(-2px);
+        }
+
+        /* GALERÍA */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 3px solid #ffd700;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .card-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+            min-height: 80px;
+        }
+
+        /* Campos editables */
+        .editable {
+            background: rgba(255,255,255,0.15);
+            border: 2px dashed rgba(255,215,0,0.5);
+            padding: 10px;
+            border-radius: 8px;
+            outline: none;
+            width: 100%;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .editable:focus {
+            border-color: #ffd700;
+            background: rgba(255,255,255,0.25);
+        }
+
+        .editable-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffd700;
+        }
+
+        /* Indicador de modo edición */
+        .edit-mode-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ffd700;
+            color: #1a5f2a;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            z-index: 1000;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0,0,0,0.3);
+            margin-top: 30px;
+            border-top: 3px solid #ffd700;
+        }
+
+        .footer p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .gallery {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Indicador de modo edición -->
+    <div class="edit-mode-indicator" id="editIndicator">✏️ MODO EDICIÓN ACTIVO</div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>🌄 TURISMO DE SOPACHUY</h1>
+        <p>Descubre la magia del valle más hermoso de Tarija, Bolivia</p>
+    </header>
+
+    <!-- Controles -->
+    <div class="edit-controls">
+        <button class="btn btn-edit" onclick="activarEdicion()">✏️ Editar Contenido</button>
+        <button class="btn btn-save" onclick="guardarCambios()" style="display:none;" id="btnGuardar">💾 Guardar Cambios</button>
+        <button class="btn btn-cancel" onclick="cancelarEdicion()" style="display:none;" id="btnCancelar">❌ Cancelar</button>
+    </div>
+
+    <!-- Galería -->
+    <div class="gallery">
+
+        <!-- Tarjeta 1 -->
+        <div class="card" data-id="1">
+            <img src="imagen1.jpg" 
+                 alt="Vista Panorámica de Sopachuy" class="card-image" id="img1">
+            <div class="card-content">
+                <div class="card-title" id="title1">Vista Panorámica del Valle</div>
+                <div class="card-description" id="desc1">
+                    Sopachuy se encuentra en un valle fértil rodeado de montañas majestuosas. 
+                    Su clima templado y paisajes verdes lo convierten en un destino ideal para 
+                    el turismo rural y la conexión con la naturaleza.
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta 2 -->
+        <div class="card" data-id="2">
+            <img src="imagen2.jpg" 
+                 alt="Arquitectura Colonial" class="card-image" id="img2">
+            <div class="card-content">
+                <div class="card-title" id="title2">Patrimonio Colonial</div>
+                <div class="card-description" id="desc2">
+                    La región conserva hermosas iglesias coloniales que datan de la época 
+                    española. La arquitectura religiosa es testimonio vivo de la historia 
+                    y cultura de los pueblos del sur de Bolivia.
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta 3 -->
+        <div class="card" data-id="3">
+            <img src="imagen3.jpg" 
+                 alt="Viñedos y Enoturismo" class="card-image" id="img3">
+            <div class="card-content">
+                <div class="card-title" id="title3">Ruta del Vino y Enoturismo</div>
+                <div class="card-description" id="desc3">
+                    Sopachuy forma parte de la famosa Ruta del Vino de Tarija. Los viñedos 
+                    locales producen vinos de alta calidad gracias al clima privilegiado del 
+                    valle, ofreciendo tours de degustación y visitas a bodegas artesanales.
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta 4 -->
+        <div class="card" data-id="4">
+            <img src="imagen4.jpg" 
+                 alt="Mirador Natural" class="card-image" id="img4">
+            <div class="card-content">
+                <div class="card-title" id="title4">Mirador Natural Supay Churo</div>
+                <div class="card-description" id="desc4">
+                    Un excelente atractivo para realizar una caminata de aproximadamente 
+                    media hora desde el centro poblado. Desde la cima se puede observar una 
+                    vista panorámica de todo el valle y las montañas circundantes.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Turismo de Sopachuy - Valle de Tarija, Bolivia 🇧🇴</p>
+        <p>Hecho con ❤️ para promover el turismo local</p>
+    </footer>
+
+    <script>
+        // Variables de estado
+        let modoEdicion = false;
+        let contenidoOriginal = {};
+
+        // Activar modo edición
+        function activarEdicion() {
+            modoEdicion = true;
+            
+            // Guardar contenido original por si cancela
+            for (let i = 1; i <= 4; i++) {
+                contenidoOriginal['title' + i] = document.getElementById('title' + i).innerText;
+                contenidoOriginal['desc' + i] = document.getElementById('desc' + i).innerText;
+            }
+
+            // Convertir títulos a inputs editables
+            for (let i = 1; i <= 4; i++) {
+                const titleEl = document.getElementById('title' + i);
+                const descEl = document.getElementById('desc' + i);
+                
+                // Crear input para título
+                const titleInput = document.createElement('input');
+                titleInput.type = 'text';
+                titleInput.className = 'editable editable-title';
+                titleInput.value = titleEl.innerText;
+                titleInput.id = 'inputTitle' + i;
+                titleEl.replaceWith(titleInput);
+
+                // Crear textarea para descripción
+                const descTextarea = document.createElement('textarea');
+                descTextarea.className = 'editable';
+                descTextarea.rows = 5;
+                descTextarea.value = descEl.innerText.trim();
+                descTextarea.id = 'inputDesc' + i;
+                descEl.replaceWith(descTextarea);
+            }
+
+            // Mostrar/ocultar botones
+            document.getElementById('btnGuardar').style.display = 'inline-block';
+            document.getElementById('btnCancelar').style.display = 'inline-block';
+            document.querySelector('.btn-edit').style.display = 'none';
+            document.getElementById('editIndicator').style.display = 'block';
+        }
+
+        // Guardar cambios
+        function guardarCambios() {
+            for (let i = 1; i <= 4; i++) {
+                const titleInput = document.getElementById('inputTitle' + i);
+                const descTextarea = document.getElementById('inputDesc' + i);
+
+                // Crear nuevo título
+                const newTitle = document.createElement('div');
+                newTitle.className = 'card-title';
+                newTitle.id = 'title' + i;
+                newTitle.innerText = titleInput.value;
+                titleInput.replaceWith(newTitle);
+
+                // Crear nueva descripción
+                const newDesc = document.createElement('div');
+                newDesc.className = 'card-description';
+                newDesc.id = 'desc' + i;
+                newDesc.innerText = descTextarea.value;
+                descTextarea.replaceWith(newDesc);
+            }
+
+            // Restaurar botones
+            document.getElementById('btnGuardar').style.display = 'none';
+            document.getElementById('btnCancelar').style.display = 'none';
+            document.querySelector('.btn-edit').style.display = 'inline-block';
+            document.getElementById('editIndicator').style.display = 'none';
+
+            modoEdicion = false;
+            
+            // Animación de confirmación
+            alert('✅ ¡Cambios guardados exitosamente!');
+        }
+
+        // Cancelar edición
+        function cancelarEdicion() {
+            for (let i = 1; i <= 4; i++) {
+                const titleInput = document.getElementById('inputTitle' + i);
+                const descTextarea = document.getElementById('inputDesc' + i);
+
+                // Restaurar título original
+                const newTitle = document.createElement('div');
+                newTitle.className = 'card-title';
+                newTitle.id = 'title' + i;
+                newTitle.innerText = contenidoOriginal['title' + i];
+                titleInput.replaceWith(newTitle);
+
+                // Restaurar descripción original
+                const newDesc = document.createElement('div');
+                newDesc.className = 'card-description';
+                newDesc.id = 'desc' + i;
+                newDesc.innerText = contenidoOriginal['desc' + i];
+                descTextarea.replaceWith(newDesc);
+            }
+
+            // Restaurar botones
+            document.getElementById('btnGuardar').style.display = 'none';
+            document.getElementById('btnCancelar').style.display = 'none';
+            document.querySelector('.btn-edit').style.display = 'inline-block';
+            document.getElementById('editIndicator').style.display = 'none';
+
+            modoEdicion = false;
+        }
+
+        // Efecto hover en tarjetas (mejora visual)
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                if (!modoEdicion) {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                }
+            });
+            card.addEventListener('mouseleave', function() {
+                if (!modoEdicion) {
+                    this.style.transform = 'translateY(0) scale(1)';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
